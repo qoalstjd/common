@@ -10,7 +10,7 @@ const paramManager = {
         const url = new URL(location.href);
         const p = url.searchParams;
         Object.entries(obj).forEach(([k, v]) => p.set(k, v));
-        history.replaceState({}, "", url);
+        history.replaceState({ ...history.state, ...obj }, "", url);
     },
     /**
      * 특정 파라미터 제거
@@ -19,7 +19,9 @@ const paramManager = {
     remove(key) {
         const url = new URL(location.href);
         url.searchParams.delete(key);
-        history.replaceState({}, "", url);
+        const nextState = { ...history.state };
+        delete nextState[key];
+        history.replaceState(nextState, "", url);
     },
     /**
      * 모든 파라미터 객체로 반환
@@ -72,7 +74,7 @@ const cacheManager = {
         }
     },
     /**
-     * 캐시 조회
+     * 캐시 조회 (없거나 만료됐으면 null)
      * @@ get("list")
      */
     get(key) {
@@ -87,6 +89,7 @@ const cacheManager = {
             return data;
         } catch (e) {
             console.error("Cache get 에러:", e);
+            this.remove(key);
             return null;
         }
     },
@@ -104,6 +107,26 @@ const cacheManager = {
             .filter((k) => k.startsWith(prefix))
             .forEach((k) => localStorage.removeItem(k));
     },
+    /**
+     * prefix 기준으로 만료된(persist 아니고 ttl 지난) 항목만 정리.
+     * fetchManager로 쌓이는 캐시가 무한정 늘어나는 것을 막기 위해 로드 시 한 번 호출됨.
+     */
+    cleanupExpired() {
+        const prefix = this.prefix;
+        const now = Date.now();
+        Object.keys(localStorage)
+            .filter((k) => k.startsWith(prefix))
+            .forEach((k) => {
+                try {
+                    const { persist, ttl, timestamp } = JSON.parse(localStorage.getItem(k));
+                    if (!persist && ttl && timestamp && now - timestamp > ttl) {
+                        localStorage.removeItem(k);
+                    }
+                } catch {
+                    localStorage.removeItem(k); // 파싱 안 되는 손상된 항목도 정리
+                }
+            });
+    },
 };
 // =========================
 // fetch + cache 래퍼
@@ -115,13 +138,19 @@ const fetchManager = {
      * @@ get(url, { parse: "text" })
      */
     async get(url, options = {}) {
-        const { parse = "json", caching = true } = options;
+        const { parse = "json", caching = true, ...fetchOptions } = options;
+        // parse 타입별로 캐시를 분리 (같은 url을 json/text/blob 등 다르게 파싱해도 서로 섞이지 않도록)
+        const cacheKey = `${parse}:${url}`;
+        // blob/arrayBuffer는 JSON으로 직렬화할 수 없어 캐싱 대상에서 제외
+        const cacheable = parse === "json" || parse === "text";
 
         try {
-            const cached = cacheManager.get(url);
-            if (cached) return cached;
+            if (caching && cacheable) {
+                const cached = cacheManager.get(cacheKey);
+                if (cached !== null) return cached;
+            }
 
-            const res = await fetch(url, options);
+            const res = await fetch(url, fetchOptions);
             if (!res.ok) throw new Error(res.status);
 
             let data;
@@ -139,8 +168,8 @@ const fetchManager = {
                     data = await res.json();
             }
 
-            if (caching) {
-                cacheManager.set(url, data);
+            if (caching && cacheable) {
+                cacheManager.set(cacheKey, data);
             }
             return data;
         } catch (err) {
@@ -155,8 +184,11 @@ const fetchManager = {
      * @@ clear() // 전체
      */
     clear(url) {
-        if (url) cacheManager.remove(url);
-        else cacheManager.clear();
+        if (url) {
+            ["json", "text", "blob", "arrayBuffer"].forEach((parse) => cacheManager.remove(`${parse}:${url}`));
+        } else {
+            cacheManager.clear();
+        }
     },
 };
 // =========================
@@ -168,6 +200,8 @@ const bindData = (root, data) => {
     root.querySelectorAll("[data-bind]").forEach((el) => {
         el.dataset.bind.split(/\s+/).forEach((type) => {
             if (type === "txt") el.textContent = tpl(el.textContent);
+            // 주의: html 바인딩은 이스케이프 없이 그대로 삽입되므로, 사용자 입력이 섞인 데이터는
+            // 반드시 호출하는 쪽에서 이스케이프/새니타이즈 후 넘겨야 합니다 (XSS 방지).
             if (type === "html") el.innerHTML = tpl(el.innerHTML);
             if (type === "href") {
                 const v = el.getAttribute("href");
@@ -215,7 +249,7 @@ const formatDate = (input = new Date(), format = "YYYY-MM-DD HH:mm:ss") => {
     const wdL = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 
     return format.replace(
-        /YYYY|YY|MM|M|DD|D|E|EEEE|HH|H|hh|h|mm|m|ss|s|A/g,
+        /YYYY|YY|MM|M|DD|D|EEEE|E|HH|H|hh|h|mm|m|ss|s|A/g,
         (t) =>
             ({
                 YYYY: y,
@@ -245,4 +279,5 @@ window.fetchManager = fetchManager;
 window.bindData = bindData;
 window.formatDate = formatDate;
 
-// cacheManager.clear();
+// 로드 시 만료된 캐시 항목만 정리 (전체 삭제는 필요할 때 cacheManager.clear()를 명시적으로 호출)
+cacheManager.cleanupExpired();

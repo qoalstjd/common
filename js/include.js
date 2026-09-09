@@ -6,6 +6,7 @@ const SPA = {
     main: document.querySelector(".wrap > main"),
     routes: {},
     _cleanup: null,
+    _navToken: 0,
     // linkcd 가져오기: history.state → sessionStorage → 기본값
     getLinkcd() {
         return history.state?.linkcd || sessionStorage.getItem("linkcd") || DEFAULT_LINKCD;
@@ -101,6 +102,8 @@ const SPA = {
     loadPage(params = { linkcd: DEFAULT_LINKCD }, replaceHistory = false) {
         let route = this.routes[params.linkcd];
         if (!route) return this.showErrorFallback({ code: 404 });
+        window.dialog?.closeAll?.();
+        const token = ++this._navToken;
         const gnb = document.querySelector(".gnb");
         if (gnb?.classList.contains("is-opened")) {
             gnb.classList.remove("is-opened");
@@ -126,6 +129,7 @@ const SPA = {
         fetch(pageUrl)
             .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
             .then((html) => {
+                if (token !== this._navToken) return;
                 this.main.innerHTML = html;
                 this.main.querySelectorAll("img").forEach((img) => {
                     const src = img.getAttribute("src");
@@ -141,7 +145,7 @@ const SPA = {
                     this.renderLNB(dep1Key);
                 }
                 this.setActive(params.linkcd);
-                this.loadPageScript(route, params);
+                this.loadPageScript(route, params, token);
                 window.ui?.init?.(this.wrap);
                 window.common?.init?.(this.wrap);
 
@@ -158,10 +162,11 @@ const SPA = {
                 document.dispatchEvent(new CustomEvent("spa:change", { detail: params }));
             })
             .catch((code) => {
+                if (token !== this._navToken) return;
                 this.showErrorFallback({ code });
             });
     },
-    loadPageScript(route, params) {
+    loadPageScript(route, params, token) {
         if (!route) return;
 
         this._cleanup?.();
@@ -169,18 +174,19 @@ const SPA = {
 
         const jsPath = (window.BASE || "") + route.path.replace(/\.html$/, ".js") + `?t=${Date.now()}`;
 
-        const existing = document.querySelector(`script[data-page="${route.path}"]`);
-        if (existing) existing.remove();
+        document.querySelectorAll("script[data-page]").forEach((s) => s.remove());
 
         const script = document.createElement("script");
         script.type = "module";
         script.src = jsPath;
         script.dataset.page = route.path;
         script.onload = async () => {
+            if (token !== this._navToken) return;
             const fn = window.initModule;
             if (typeof fn === "function") {
                 this._cleanup = await fn({ root: this.main, params });
             }
+            delete window.initModule;
         };
         script.onerror = (e) => {
             console.error("Failed to load script:", jsPath, e);

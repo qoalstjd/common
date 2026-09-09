@@ -103,7 +103,7 @@ html:fullscreen .ico-wrap use[href$="#act-maximize"] { display: none; }
 .tb-wrap.ty-row td { border-width: 0.1rem 0 0 0; background: unset; padding: 0.6rem 0.8rem; } 
 .tb-wrap .txt-list { margin-top: 0; } 
 /* ==================== 목록 ==================== */
-.txt-list { margin-top: 1.6rem; } 
+.txt-list:not(:first-child) { margin-top: 1.6rem; } 
 .txt-list li { position: relative; font-weight: 400; word-break: break-all; padding-left: 0.8rem; } 
 .txt-list li::before { display: block; position: absolute; left: 0; } 
 .txt-list li ul,

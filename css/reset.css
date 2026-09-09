@@ -39,4 +39,4 @@ legend,caption { position:absolute; width:0.1rem; height:0.1rem; overflow:hidden
 /* ==================== SCROLL ==================== */
 ::-webkit-scrollbar { width:4px; height:4px; } 
 ::-webkit-scrollbar-thumb { background:rgba(var(--txt-300)); border-radius:4px; } 
-::selection { background-color:rgb(var(--primary-500)); } 
+::selection { background-color:rgba(var(--primary-500), 0.3); } 

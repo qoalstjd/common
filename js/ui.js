@@ -102,31 +102,35 @@ const ui = {
         },
     },
     tag: {
+        _bound: false,
+        _drag: { active: null, startX: 0, startScroll: 0 },
         init(root = document) {
             root.querySelectorAll(".tag-wrap").forEach((wrap) => {
-                let isDown = false;
-                let startX = 0;
-                let startScroll = 0;
-
+                if (wrap.dataset.dragBound) return;
+                wrap.dataset.dragBound = "1";
                 wrap.style.cursor = "grab";
 
                 wrap.addEventListener("mousedown", (e) => {
-                    isDown = true;
-                    startX = e.pageX;
-                    startScroll = wrap.scrollLeft;
+                    this._drag.active = wrap;
+                    this._drag.startX = e.pageX;
+                    this._drag.startScroll = wrap.scrollLeft;
                     wrap.style.cursor = "grabbing";
                 });
+            });
 
-                wrap.addEventListener("mousemove", (e) => {
-                    if (!isDown) return;
-                    e.preventDefault();
-                    wrap.scrollLeft = startScroll - (e.pageX - startX);
-                });
+            if (this._bound) return;
+            this._bound = true;
 
-                window.addEventListener("mouseup", () => {
-                    isDown = false;
-                    wrap.style.cursor = "grab";
-                });
+            window.addEventListener("mousemove", (e) => {
+                const { active, startX, startScroll } = this._drag;
+                if (!active) return;
+                e.preventDefault();
+                active.scrollLeft = startScroll - (e.pageX - startX);
+            });
+
+            window.addEventListener("mouseup", () => {
+                if (this._drag.active) this._drag.active.style.cursor = "grab";
+                this._drag.active = null;
             });
         },
     },
@@ -220,35 +224,38 @@ const ui = {
             dropdown.setAttribute("aria-expanded", "false");
             list.hidden = true;
 
-            // ?�치?�인
-            const rect = list.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const spaceAbove = rect.top;
-            if (spaceBelow < getListHeight(list) && spaceAbove > rect.height) {
-                dropdown.classList.add("above");
-            } else {
-                dropdown.classList.remove("above");
-            }
-            function getListHeight() {
-                let height = 0;
-                buttons.forEach((el, i) => {
-                    height += el.offsetHeight;
-                });
+            const measure = () => {
+                list.style.visibility = "hidden";
+                list.hidden = false;
+                const height = list.scrollHeight;
+                const rect = list.getBoundingClientRect();
+                list.hidden = true;
+                list.style.visibility = "";
+                return { height, rect };
+            };
+
+            const updateDirection = () => {
+                const { height, rect } = measure();
+                const spaceBelow = window.innerHeight - rect.top;
+                const spaceAbove = rect.top;
+                dropdown.classList.toggle("above", spaceBelow < height && spaceAbove > height);
                 return height;
-            }
+            };
+
             function open() {
                 isOpen = true;
                 dropdown.setAttribute("aria-expanded", "true");
-                list.style.height = getListHeight(list) + "px";
+                const height = updateDirection();
                 list.hidden = false;
+                list.style.height = height + "px";
             }
             function close() {
                 isOpen = false;
                 dropdown.setAttribute("aria-expanded", "false");
+                list.style.height = "0px";
                 list.hidden = true;
-                list.style.height = 0 + "rem";
             }
-            // ?�벤?? 바인??
+            // 이벤트 바인딩
             label.addEventListener("click", function () {
                 isOpen ? close() : open();
             });
@@ -261,7 +268,7 @@ const ui = {
                         });
                         label.textContent = buttons[i].textContent;
                         if (label.textContent == "The last month" || label.textContent == "The last three month" || label.textContent == "The last six month") {
-                            searchReportList();
+                            if (typeof searchReportList === "function") searchReportList();
                         }
                     }
                 });
@@ -286,7 +293,11 @@ const ui = {
                 return;
             }
             if (!root) return;
-            root.querySelectorAll(".dropdown").forEach((el) => this.setupDropdown(el, options));
+            root.querySelectorAll(".dropdown").forEach((el) => {
+                if (el.dataset.dropdownBound) return;
+                el.dataset.dropdownBound = "1";
+                this.setupDropdown(el, options);
+            });
         },
     },
     copyClipBoard: function (text) {
@@ -316,6 +327,7 @@ const ui = {
         }
     },
     tab: {
+        _bound: false,
         init() {
             const tabs = document.querySelectorAll("[id^='tab']");
             tabs.forEach((el, i) => {
@@ -323,15 +335,17 @@ const ui = {
             });
             const buttons = document.querySelectorAll("[data-tab]");
             buttons.forEach((btn, i) => {
-                if (i === 0) btn.classList.add("is-active");
+                btn.classList.toggle("is-active", i === 0);
             });
+
+            if (this._bound) return;
+            this._bound = true;
             document.addEventListener("click", (e) => {
                 const el = e.target.closest("[data-tab]");
                 if (!el) return;
                 const prefix = el.dataset.tab.slice(0, 4); // "tab0"
 
-                // 버튼 활성화 토글
-                buttons.forEach((btn) => btn.classList.toggle("is-active", btn === el));
+                document.querySelectorAll("[data-tab]").forEach((btn) => btn.classList.toggle("is-active", btn === el));
 
                 // 탭 콘텐츠 토글
                 document.querySelectorAll(`[id^="${prefix}"]`).forEach((c) => {
@@ -344,7 +358,7 @@ const ui = {
             const tabs = tabWrap.querySelectorAll('[role="tab"]');
             tabs.forEach((tab) => {
                 const targetPanel = document.getElementById(tab.getAttribute("aria-controls"));
-                tab.addEventListener("click", () => {
+                tab.addEventListener("click", (e) => {
                     container.querySelectorAll('[role="tabpanel"]').forEach((panel) => (panel.hidden = true));
                     if (targetPanel) targetPanel.hidden = false;
 
@@ -386,6 +400,8 @@ const ui = {
             minDistance: 100,
             setup(container) {
                 const table = container.querySelector("table");
+                if (!table) return;
+
                 const thead = table.querySelector("thead");
                 const firstCol = table.querySelector("tr th:first-child, tr td:first-child");
                 const leftBtn = Object.assign(document.createElement("button"), {
@@ -424,9 +440,9 @@ const ui = {
                     })
                 );
                 container.addEventListener("scroll", update);
-                new ResizeObserver(update).observe(thead);
+                if (thead) new ResizeObserver(update).observe(thead);
                 new ResizeObserver(update).observe(container);
-                new ResizeObserver(update).observe(firstCol);
+                if (firstCol) new ResizeObserver(update).observe(firstCol);
                 update();
             },
             init() {
@@ -498,6 +514,7 @@ const dialog = {
         const close = () => {
             this.stack.pop();
             dimEl?.remove();
+            this._observer?.unobserve(pop);
             pop.remove();
             opener?.focus();
             onClose?.();
@@ -542,17 +559,17 @@ const dialog = {
                 this.stack.forEach(({ pop }) => this.centerDialog(pop));
             }, 50);
             window.addEventListener("resize", resizeHandler);
-            const observer = new ResizeObserver(resizeHandler);
-            this.stack.forEach(({ pop }) => observer.observe(pop));
-            this._observer = observer;
+            this._observer = new ResizeObserver(resizeHandler);
             this._resizeBound = true;
-        } else {
-            this._observer.observe(pop);
         }
+        this._observer.observe(pop);
         return { pop, close };
     },
     closeTop() {
         this.stack.at(-1)?.close();
+    },
+    closeAll() {
+        while (this.stack.length) this.closeTop();
     },
     syncDim() {
         this.stack.forEach((s, i) => {
