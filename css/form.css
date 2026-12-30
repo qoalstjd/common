@@ -1,24 +1,68 @@
-
 /* ==================== input ==================== */
 .inp { position: relative; } 
 .inp .ico-wrap { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); } 
-.inp.has-ico input { padding-right: 3.2rem; }
+.inp.has-ico input { padding-right: 3.2rem; } 
 [contenteditable],
 input[type="text"],
 input[type="password"],
-input[type="file"] { position: relative; display: block; border: 0.1rem solid rgb(var(--brd-500)); border-radius: 0.4rem; padding: 0.4rem 0.8rem; font-size: 1.4rem; line-height: 2.2rem; width: 100%; } 
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+input[type="date"],
+input[type="month"],
+input[type="week"],
+input[type="time"],
+input[type="file"],
+select,
+textarea { position: relative; display: block; border: 0.1rem solid rgb(var(--brd-500)); border-radius: 0.4rem; padding: 0.4rem 0.8rem; font-size: 1.4rem; line-height: 2.2rem; width: 100%; } 
 [contenteditable]:focus,
 input[type="text"]:focus,
-input[type="password"]:focus { border-color: rgb(var(--primary-500)); } 
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+input[type="month"]:focus,
+input[type="week"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus { border-color: rgb(var(--primary-500)); } 
 input[type="text"]::placeholder,
-input[type="password"]::placeholder { font-size: 1.4rem; line-height: 2.1rem; color: rgb(var(--txt-300)); } 
+input[type="password"]::placeholder,
+input[type="email"]::placeholder,
+input[type="tel"]::placeholder,
+input[type="number"]::placeholder,
+input[type="search"]::placeholder,
+input[type="url"]::placeholder,
+textarea::placeholder { font-size: 1.4rem; line-height: 2.1rem; color: rgb(var(--txt-300)); } 
 input[type="file"] { cursor: pointer; padding-right: 7rem; } 
 input[type="file"]::-webkit-file-upload-button { border: none; margin: 0; font: inherit; padding: 0 0.8rem; border-radius: 0.4rem; font-size: 1.2rem; font-weight: 700; background-color: rgb(var(--bg-400)); font-size: 1.4rem; height: 3.2rem; position: absolute; right: -0.1rem; top: -0.1rem; cursor: pointer; } 
 input[type="file"]::-webkit-file-upload-button:hover { background-color: rgb(var(--bg-hover)); } 
+select { padding-right: 3.2rem; cursor: pointer; background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 1.6rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); } 
+textarea { min-height: 8rem; } 
+input[type="checkbox"],
+input[type="radio"] { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.8rem; height: 1.8rem; border: 0.1rem solid rgb(var(--brd-500)); cursor: pointer; } 
+input[type="checkbox"] { border-radius: 0.4rem; } 
+input[type="radio"] { border-radius: 50%; } 
+input[type="checkbox"]:checked,
+input[type="radio"]:checked { background-color: rgb(var(--primary-500)); border-color: rgb(var(--primary-500)); } 
+input[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; background-size: 1.2rem; } 
+input[type="radio"]:checked::after { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background-color: rgb(var(--txt-white)); } 
 .flx [contenteditable],
 .flx input[type="text"],
 .flx input[type="password"],
-.flx input[type="file"] { flex: 1; } 
+.flx input[type="email"],
+.flx input[type="tel"],
+.flx input[type="number"],
+.flx input[type="search"],
+.flx input[type="url"],
+.flx input[type="file"],
+.flx select,
+.flx textarea { flex: 1; } 
 /* ==================== Progress ==================== */
 .progress { position:relative; width:100%; height:8px; } 
 .progress progress { width:100%; height:8px; -webkit-appearance:none; appearance:none; border-radius:999px; overflow:hidden; } 

@@ -11,7 +11,7 @@
 .box.line { background-color: rgb(var(--bg-000)); border: 0.1rem solid rgb(var(--brd-900)); } 
 a.box:hover { background-color: rgb(var(--bg-hover)) !important; } 
 /* ==================== 태그 ==================== */
-.tag-wrap { display: flex; gap: 8px; overflow-x: scroll; padding: 6px 0; cursor: grab; flex-wrap: nowrap; user-select: none; overscroll-behavior-x: contain; } 
+.tag-wrap { display: flex; gap: 8px; overflow-x: scroll; padding: 6px 0; cursor: grab; flex-wrap: nowrap; user-select: none; overscroll-behavior-x: contain; scrollbar-width: none; } 
 .tag-wrap::-webkit-scrollbar { display: none; } 
 .tag { display: inline-block; font-size: 1.2rem; font-weight: 500; padding: 0.4rem 1.2rem; border-radius: 9rem; color: rgb(var(--txt-900)); background-color: rgb(var(--bg-300)); } 
 .tag.html { background-color: rgb(var(--tag-html)); } 
@@ -39,8 +39,8 @@ html:fullscreen .ico-wrap use[href$="#act-maximize"] { display: none; }
 /* ==================== 티커 ==================== */
 .ticker { display: flex; align-items: center; flex-wrap: nowrap; font-size: 1.4rem; white-space: nowrap; } 
 .ticker > * { flex-shrink: 0; margin-left: 0.4rem; } 
-.ticker strong { font-weight: 400; }
-.ticker em { text-decoration: none; }
+.ticker strong { font-weight: 400; } 
+.ticker em { text-decoration: none; } 
 .ticker strong,
 .ticker svg + span { margin-left: 0; } 
 .ticker.is-up use[href="#dir-caret-down-fill"] { display: none; } 
@@ -53,7 +53,7 @@ html:fullscreen .ico-wrap use[href$="#act-maximize"] { display: none; }
 [data-tip] { position: relative; } 
 [data-tip]::after { display: none; content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: fit-content; white-space: nowrap; background-color: rgb(var(--bg-100)); border: 1px solid rgb(var(--brd-500)); padding: 5px 7px; border-radius: 4px; font-size: 1.2rem; font-weight: 700; z-index: 10; color: rgb(var(--txt-700)); } 
 [data-tip]:hover::after { display: block; } 
-[data-tip][data-tip-pos="top"]::after { top: unset; bottom: calc(100% + 4px); }
+[data-tip][data-tip-pos="top"]::after { top: unset; bottom: calc(100% + 4px); } 
 /* ==================== 로띠 ==================== */
 .lottie-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 32rem; } 
 /* ==================== 버튼 ==================== */
@@ -135,7 +135,7 @@ html:fullscreen .ico-wrap use[href$="#act-maximize"] { display: none; }
 .meta-list > li:hover { background-color: rgb(var(--bg-hover)); } 
 /* ID, Category, Tag, Title, Date, */
 .meta-list > li .category { display: flex; justify-content: center; align-items: center; gap: 0.4rem; min-width: 7.2rem; } 
-.meta-list > li .title { flex: 1; text-overflow: ellipsis; overflow: hidden; font-weight: 600; } 
+.meta-list > li .title { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-weight: 600; } 
 .meta-list > li .date { color: rgb(var(--txt-700)); font-feature-settings: "tnum"; } 
 .meta-list > li .view { color: rgb(var(--txt-700)); font-feature-settings: "tnum"; min-width: 3rem; text-align: center; } 
 /* ==================== 아코디언 ==================== */

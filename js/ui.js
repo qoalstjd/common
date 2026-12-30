@@ -8,6 +8,7 @@ const ui = {
         init() {
             if (this._inited) return;
             this._inited = true;
+            ui.applyStoredTheme();
             ui.btn.init();
             ui.tab.init();
             ui.accordion.init();
@@ -44,6 +45,12 @@ const ui = {
             document.documentElement.dataset.env = "mo";
         } else {
             document.documentElement.dataset.env = "pc";
+        }
+    },
+    applyStoredTheme: function () {
+        const saved = window.cacheManager?.get("theme");
+        if (saved === "dark" || saved === "light") {
+            document.documentElement.dataset.theme = saved;
         }
     },
     scrollLock: {

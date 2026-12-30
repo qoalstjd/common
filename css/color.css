@@ -107,7 +107,9 @@ html[data-theme="dark"] {
     --tag-firebase: 255, 170, 90;
 }
 /* ==================== 폰트 ==================== */
-.txt-success { color: rgb(var(--success-500)); }; .txt-error { color: rgb(var(--error-500)); }; .txt-link { color: rgb(var(--link-500)); }; .txt-900 { color: rgb(var(--txt-900)) !important; } 
+.txt-success { color: rgb(var(--success-500)); }
+.txt-error { color: rgb(var(--error-500)); }
+.txt-link { color: rgb(var(--link-500)); }
 .txt-100 { color: rgb(var(--txt-100)) !important; } 
 .txt-300 { color: rgb(var(--txt-300)) !important; } 
 .txt-500 { color: rgb(var(--txt-500)) !important; } 
@@ -123,12 +125,16 @@ html[data-theme="dark"] {
 /* ==================== 배경 ==================== */
 .bg-000 { background-color: rgb(var(--bg-000)) !important; } 
 .bg-100 { background-color: rgb(var(--bg-100)) !important; } 
+.bg-150 { background-color: rgb(var(--bg-150)) !important; } 
 .bg-200 { background-color: rgb(var(--bg-200)) !important; } 
 .bg-300 { background-color: rgb(var(--bg-300)) !important; } 
 .bg-400 { background-color: rgb(var(--bg-400)) !important; } 
 .bg-500 { background-color: rgb(var(--bg-500)) !important; } 
+.bg-600 { background-color: rgb(var(--bg-600)) !important; } 
 .bg-700 { background-color: rgb(var(--bg-700)) !important; } 
+.bg-800 { background-color: rgb(var(--bg-800)) !important; } 
 .bg-900 { background-color: rgb(var(--bg-900)) !important; } 
 .bg-red { background-color: rgb(var(--red-500)) !important; }
 .bg-green { background-color: rgb(var(--green-500)) !important; }
-.bg-point { background-color: rgb(var(--primary-500)) !important; } 
+.bg-blue { background-color: rgb(var(--blue-500)) !important; }
+.bg-point { background-color: rgb(var(--primary-500)) !important; }
